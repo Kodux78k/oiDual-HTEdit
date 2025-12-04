@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Hub1 · HTML Studio 78K · Editor + Analyzer + Injetor</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+
+<!-- PWA -->
+  <meta name="theme-color" content="#050715" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png" />
+
+ 
+
+  <style>
+  /* MOBILE-FIRST VERTICAL HARD-LOCK */
+
+  :root {
+    /* Nebula Pro vibes (baseado nos teus apps)  [oai_citation:0‡nebula-live-editor-card-1.html](sediment://file_000000001ba471f5afdc1c77dcbd16f9)  [oai_citation:1‡Injetor-V9.html](sediment://file_00000000fdf471f597ec762815f52b9f) */
+    --nebula-bg-1: #050015;
+    --nebula-bg-2: #0b021f;
+    --nebula-bg-3: #02000a;
+
+    --nebula-accent-pink: #ff77e9;
+    --nebula-accent-cyan: #5df2ff;
+    --nebula-accent-green: #7bffb0;
+    --nebula-accent-amber: #ffb56c;
+
+    --nebula-text-main: #f9fbff;
+    --nebula-text-soft: #c5bddf;
+    --nebula-text-muted: #8e8bb0;
+
+    --nebula-border-soft: rgba(255, 255, 255, 0.10);
+    --nebula-card-bg: rgba(10, 13, 36, 0.98);
+
+    --radius-lg: 22px;
+    --radius-md: 18px;
+    --radius-sm: 12px;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+      "Segoe UI", sans-serif;
+    background:
+      radial-gradient(circle at top, #10153c 0, transparent 55%),
+      radial-gradient(circle at bottom, #290714 0, transparent 60%),
+      linear-gradient(to bottom, var(--nebula-bg-1), var(--nebula-bg-2), var(--nebula-bg-3));
+    color: var(--nebula-text-main);
+  }
+
+  main {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 1.25rem 0.9rem 2.5rem;
+  }
+
+  /* App shell Hub1 */
+
+  .app-shell {
+    border-radius: 24px;
+    padding: 0.85rem 0.95rem 0.9rem;
+    margin-bottom: 1rem;
+    background:
+      radial-gradient(circle at top left,
+        rgba(255, 119, 233, 0.16),
+        rgba(93, 242, 255, 0.08),
+        rgba(0, 0, 0, 0.9));
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 22px 80px rgba(0, 0, 0, 0.85);
+  }
+
+  .app-shell-header {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+
+  .app-orb {
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    background:
+      radial-gradient(circle at 30% 20%, #ffffff, #ffdfff 34%, transparent 60%),
+      radial-gradient(circle at 70% 80%, #ff77e9, #5df2ff 70%);
+    box-shadow:
+      0 0 20px rgba(255, 119, 233, 0.8),
+      0 0 32px rgba(93, 242, 255, 0.6);
+    position: relative;
+    flex-shrink: 0;
+  }
+  .app-orb::after {
+    content: "◎";
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    color: rgba(6, 0, 10, 0.8);
+    text-shadow: 0 0 6px rgba(255, 255, 255, 0.9);
+  }
+
+  .app-shell-title {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .app-shell-title h1 {
+    margin: 0;
+    font-size: 1rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+
+  .app-shell-title span {
+    font-size: 0.82rem;
+    color: var(--nebula-text-soft);
+  }
+
+  .app-shell-pills {
+    margin-top: 0.4rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .app-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.22rem 0.7rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--nebula-text-soft);
+  }
+  .app-pill strong {
+    color: var(--nebula-accent-cyan);
+  }
+
+  /* Tabs (Editor / Analyzer / Injetor) */
+
+  .mode-tabs {
+    display: flex;
+    gap: 0.4rem;
+    margin-top: 0.8rem;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 0.2rem;
+  }
+
+  .mode-tabs button {
+    border: 0;
+    border-radius: 999px;
+    padding: 0.45rem 0.95rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    white-space: nowrap;
+    background: rgba(11, 15, 40, 0.95);
+    color: var(--nebula-text-soft);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    transition: background 0.12s ease, transform 0.08s ease, box-shadow 0.08s ease, color 0.12s ease;
+  }
+
+  .mode-tabs button span.badge {
+    font-size: 0.7rem;
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    background: rgba(93, 242, 255, 0.14);
+    color: var(--nebula-accent-cyan);
+  }
+
+  .mode-tabs button.active {
+    background: radial-gradient(circle at top left, #ffe0ff, #ff77e9);
+    color: #170315;
+    box-shadow: 0 0 18px rgba(255, 119, 233, 0.6);
+  }
+
+  .mode-tabs button:active {
+    transform: translateY(1px) scale(0.99);
+    box-shadow: none;
+  }
+
+  /* Cards base */
+
+  .card {
+    border-radius: var(--radius-lg);
+    padding: 0.95rem 1rem 1rem;
+    background:
+      radial-gradient(circle at top,
+        rgba(93, 242, 255, 0.12) 0%,
+        rgba(10, 13, 36, 0.98) 35%,
+        rgba(3, 3, 12, 1) 100%);
+    border: 1px solid var(--nebula-border-soft);
+    box-shadow: 0 20px 70px rgba(0, 0, 0, 0.82);
+    margin-top: 0.9rem;
+  }
+
+  .card-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .card-header-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .card-header-main h2 {
+    margin: 0;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .card-header-main p {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--nebula-text-soft);
+  }
+
+  .badge-pill {
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--nebula-accent-cyan);
+    white-space: nowrap;
+  }
+
+  .hint {
+    font-size: 0.74rem;
+    color: var(--nebula-text-muted);
+    margin-top: 0.15rem;
+  }
+
+  .field-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.4rem;
+    margin-bottom: 0.2rem;
+  }
+
+  .field-label-row span {
+    font-size: 0.78rem;
+    color: var(--nebula-text-soft);
+  }
+
+  .field-label-row small {
+    font-size: 0.72rem;
+    color: var(--nebula-text-muted);
+  }
+
+  textarea,
+  input[type="text"] {
+    width: 100%;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    padding: 0.55rem 0.7rem;
+    background: #05000c;
+    color: var(--nebula-text-main);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+      "Liberation Mono", "Courier New", monospace;
+    font-size: 0.8rem;
+    resize: vertical;
+  }
+
+  textarea:focus-visible,
+  input[type="text"]:focus-visible {
+    outline: 2px solid rgba(93, 242, 255, 0.7);
+    outline-offset: 1px;
+  }
+
+  .controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.55rem;
+  }
+
+  button.primary,
+  .btn {
+    border-radius: 999px;
+    border: 0;
+    padding: 0.45rem 0.95rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    background: linear-gradient(135deg,
+      var(--nebula-accent-pink),
+      var(--nebula-accent-cyan));
+    color: #050010;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.7);
+    white-space: nowrap;
+  }
+
+  button.secondary {
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 0.45rem 0.9rem;
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: rgba(12, 15, 40, 0.96);
+    color: var(--nebula-text-soft);
+  }
+
+  button.ghost {
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 0.38rem 0.8rem;
+    font-size: 0.76rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    background: rgba(4, 5, 18, 0.96);
+    color: var(--nebula-text-soft);
+  }
+
+  button:active {
+    transform: translateY(1px) scale(0.99);
+    box-shadow: none;
+  }
+
+  .toggle-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    align-items: center;
+    margin-top: 0.4rem;
+  }
+
+  .toggle-row label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.78rem;
+    color: var(--nebula-text-soft);
+    cursor: pointer;
+  }
+
+  .toggle-row input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--nebula-accent-cyan);
+  }
+
+  .grid-vertical {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 0.6rem;
+  }
+
+  .preview-frame {
+    width: 100%;
+    min-height: 280px;
+    border-radius: 16px;
+    border: 1px solid var(--nebula-border-soft);
+    background: #ffffff;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.85);
+  }
+
+  .small-note {
+    font-size: 0.72rem;
+    color: var(--nebula-text-muted);
+    margin-top: 0.15rem;
+  }
+
+  .table-scroll {
+    max-height: 260px;
+    overflow: auto;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(5, 7, 22, 0.96);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.78rem;
+  }
+
+  th,
+  td {
+    padding: 0.35rem 0.6rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    background: rgba(255, 255, 255, 0.04);
+    font-weight: 600;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  .chips-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.4rem;
+  }
+
+  .chip {
+    border-radius: 999px;
+    padding: 0.22rem 0.6rem;
+    background: rgba(12, 20, 52, 0.98);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    font-size: 0.74rem;
+    color: var(--nebula-text-soft);
+    white-space: nowrap;
+  }
+
+  .chip strong {
+    color: var(--nebula-accent-green);
+  }
+
+  .pill-warn {
+    color: var(--nebula-accent-amber);
+    border-color: rgba(255, 181, 108, 0.6);
+  }
+
+  .mode-panel {
+    display: none;
+  }
+
+  .mode-panel.active {
+    display: block;
+  }
+
+  .radio-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    margin-top: 0.35rem;
+  }
+
+  .radio-row label {
+    font-size: 0.78rem;
+    color: var(--nebula-text-soft);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    cursor: pointer;
+  }
+
+  .radio-row input[type="radio"] {
+    accent-color: var(--nebula-accent-pink);
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%);
+    padding: 0.5rem 0.85rem;
+    border-radius: 999px;
+    background: rgba(5, 5, 10, 0.9);
+    color: #fff;
+    font-size: 0.78rem;
+    z-index: 99;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.85);
+    pointer-events: none;
+  }
+
+  @media (min-width: 840px) {
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.9rem;
+      align-items: flex-start;
+    }
+  }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="app-shell">
+      <div class="app-shell-header">
+        <div class="app-orb"></div>
+        <div class="app-shell-title">
+          <h1>HTML Studio 78K</h1>
+          <span>Editor Nebula + Analyzer Universal + Injetor 78K em um único fluxo.</span>
+          <div class="app-shell-pills">
+            <div class="app-pill"><strong>Hub1</strong> · App-card unificado</div>
+            <div class="app-pill">Mobile-first · Vertical hard-lock</div>
+            <div class="app-pill">HTML Analyzer v2 + Injetor Sanfona </div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" id="modeTabs">
+        <button type="button" class="active" data-mode="editor">
+          ✏️ Editor
+          <span class="badge">LIVE</span>
+        </button>
+        <button type="button" data-mode="analyzer">
+          🔍 Analyzer
+          <span class="badge">SCAN</span>
+        </button>
+        <button type="button" data-mode="injetor">
+          🧩 Injetor 78K
+          <span class="badge">PATCH</span>
+        </button>
+      </nav>
+    </section>
+
+    <!-- MODE: EDITOR -->
+    <section class="mode-panel active" data-mode-panel="editor">
+      <div class="card">
+        <div class="card-header-row">
+          <div class="card-header-main">
+            <h2>✏️ Nebula Live Editor</h2>
+            <p>Edite HTML, CSS e JS, veja o preview na mesma tela e use como base para o Analyzer e o Injetor.</p>
+          </div>
+          <div class="badge-pill">Editor · LIVE</div>
+        </div>
+
+        <div class="hint">Dica: cole aqui qualquer card/app que você quer testar. Depois, no Analyzer/Injetor, clique em “Puxar do Editor”.</div>
+
+        <div class="grid-vertical" style="margin-top:0.7rem;">
+          <div>
+            <div class="field-label-row">
+              <span>HTML</span>
+              <small>Body completo ou trecho (card, app, etc.)</small>
+            </div>
+            <textarea id="editorHtml" rows="10" placeholder="Cole seu HTML aqui..."></textarea>
+          </div>
+
+          <div>
+            <div class="field-label-row">
+              <span>CSS</span>
+              <small>Opcional – será injetado em &lt;style&gt; no &lt;head&gt;</small>
+            </div>
+            <textarea id="editorCss" rows="6" placeholder="/* CSS opcional para estilizar o preview */"></textarea>
+          </div>
+
+          <div>
+            <div class="field-label-row">
+              <span>JS</span>
+              <small>Opcional – será injetado no final do &lt;body&gt;</small>
+            </div>
+            <textarea id="editorJs" rows="6" placeholder="// Scripts opcionais para comportamento"></textarea>
+          </div>
+
+          <div class="controls-row">
+            <button type="button" class="primary" id="btnEditorPreview">
+              ⚡ Atualizar preview
+            </button>
+            <button type="button" class="secondary" id="btnEditorCopyHtml">
+              📋 Copiar HTML final
+            </button>
+            <button type="button" class="ghost" id="btnEditorDownload">
+              💾 Baixar index.html
+            </button>
+          </div>
+
+          <div>
+            <div class="field-label-row" style="margin-top:0.6rem;">
+              <span>Preview</span>
+              <small>Renderização em iFrame, já com o HTML+CSS+JS combinados</small>
+            </div>
+            <iframe id="editorPreview" class="preview-frame"></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODE: ANALYZER -->
+    <section class="mode-panel" data-mode-panel="analyzer">
+      <div class="card">
+        <div class="card-header-row">
+          <div class="card-header-main">
+            <h2>🔍 HTML Analyzer — Universal</h2>
+            <p>Analisa tags, classes, IDs, seções e acessibilidade básica de qualquer HTML.</p>
+          </div>
+          <div class="badge-pill">Analyzer · UNIVERSAL</div>
+        </div>
+
+        <div class="hint">
+          Você pode subir um arquivo .html ou colar o código abaixo. Ou então usar o HTML atual do Editor.
+        </div>
+
+        <div class="controls-row" style="margin-top:0.6rem;">
+          <input type="file" id="analyzerFile" accept=".html,.htm" style="flex:1;max-width:220px;" />
+          <button type="button" class="secondary" id="btnAnalyzerFromEditor">
+            ⬇️ Puxar do Editor
+          </button>
+          <button type="button" class="primary" id="btnAnalyzerRun">
+            🔍 Analisar
+          </button>
+        </div>
+
+        <div class="toggle-row">
+          <label>
+            <input type="checkbox" id="analyzerTemplateSafe" checked />
+            Template-safe (ignora ${...} / {{...}} em atributos)
+          </label>
+          <label>
+            <input type="checkbox" id="analyzerStrict" />
+            Strict (regex mais rígido para IDs/atributos)
+          </label>
+        </div>
+
+        <div style="margin-top:0.6rem;">
+          <div class="field-label-row">
+            <span>HTML para análise</span>
+            <small>Baseado na tua ferramenta original de Analyzer v2  [oai_citation:2‡index.html](sediment://file_
+00000000567071f59f5422b09ff9d20b)</small>
+          </div>
+          <textarea id="analyzerSource" rows="10" placeholder="Cole aqui o HTML que você quer analisar..."></textarea>
+        </div>
+
+        <div class="controls-row" style="margin-top:0.6rem;">
+          <button type="button" class="secondary" id="btnAnalyzerCopyReport">
+            📋 Copiar relatório
+          </button>
+          <button type="button" class="ghost" id="btnAnalyzerExportJson">
+            🧾 Exportar JSON
+          </button>
+        </div>
+
+        <div class="grid-2" style="margin-top:0.9rem;">
+          <div>
+            <div class="field-label-row">
+              <span>📊 Resumo</span>
+              <small>Linhas, bytes, scripts, styles...</small>
+            </div>
+            <div class="table-scroll">
+              <table id="analyzerSummary">
+                <thead>
+                <tr><th>Métrica</th><th>Valor</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+
+            <div class="field-label-row" style="margin-top:0.7rem;">
+              <span>🧪 A11y quick-scan</span>
+              <small>Checks simples de acessibilidade</small>
+            </div>
+            <div class="table-scroll">
+              <table id="analyzerA11y">
+                <thead>
+                <tr><th>Regra</th><th>Ocorrências</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <div class="field-label-row">
+              <span>🏷️ Top tags / classes</span>
+              <small>As mais usadas aparecem primeiro</small>
+            </div>
+            <div class="grid-vertical" style="margin-top:0.35rem;">
+              <div class="table-scroll">
+                <table id="analyzerTopTags">
+                  <thead>
+                  <tr><th>Tag</th><th>Quantidade</th></tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <div class="table-scroll">
+                <table id="analyzerTopClasses">
+                  <thead>
+                  <tr><th>Classe</th><th>Quantidade</th></tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <div class="table-scroll">
+                <table id="analyzerDupeIds">
+                  <thead>
+                  <tr><th>ID duplicado</th><th>Qtd</th></tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- MODE: INJETOR -->
+    <section class="mode-panel" data-mode-panel="injetor">
+      <div class="card">
+        <div class="card-header-row">
+          <div class="card-header-main">
+            <h2>🧩 Injetor HTML 78K · Sanfona</h2>
+            <p>Insere um bloco/card em HTML de destino com modos de patch (marcador, antes do &lt;/body&gt;, etc.).</p>
+          </div>
+          <div class="badge-pill pill-warn">Scan & Patch · Ultra</div>
+        </div>
+
+        <div class="hint">
+          Inspiração direta do teu Injetor 78K Sanfona + Scan & Patch  [oai_citation:3‡Injetor-V9.html](sediment://file_ 00000000fdf471f597ec762815f52b9f) – aqui em versão unificada com o Editor/Analyzer.
+        </div>
+
+        <div class="controls-row" style="margin-top:0.6rem;">
+          <button type="button" class="secondary" id="btnInjetorTargetFromEditor">
+            ⬇️ Alvo do Editor
+          </button>
+          <button type="button" class="ghost" id="btnInjetorBlockFromEditor">
+            ⬇️ Bloco = Editor
+          </button>
+        </div>
+
+        <div style="margin-top:0.7rem;">
+          <div class="field-label-row">
+            <span>HTML de destino (arquivo base)</span>
+            <small>index.html original, app Hub1, etc.</small>
+          </div>
+          <textarea id="injetorTarget" rows="10" placeholder="Cole aqui o HTML que vai receber o bloco (arquivo alvo)..."></textarea>
+        </div>
+
+        <div style="margin-top:0.7rem;">
+          <div class="field-label-row">
+            <span>Bloco a injetar</span>
+            <small>Card, componente, script ou qualquer trecho HTML</small>
+          </div>
+          <textarea id="injetorBlock" rows="8" placeholder="Cole aqui o card/bloco que você quer injetar..."></textarea>
+        </div>
+
+        <div style="margin-top:0.6rem;">
+          <div class="field-label-row">
+            <span>Modo de injeção</span>
+            <small>Escolha onde o bloco entra no HTML alvo</small>
+          </div>
+          <div class="radio-row">
+            <label>
+              <input type="radio" name="injetorMode" value="marker" checked />
+              Substituir marcador (ex: &lt;!-- INJETOR_78K --&gt;)
+            </label>
+            <label>
+              <input type="radio" name="injetorMode" value="beforeBodyEnd" />
+              Antes de &lt;/body&gt;
+            </label>
+            <label>
+              <input type="radio" name="injetorMode" value="afterBodyStart" />
+              Logo após &lt;body&gt;
+            </label>
+            <label>
+              <input type="radio" name="injetorMode" value="beforeHeadEnd" />
+              Antes de &lt;/head&gt; (para &lt;style&gt;/&lt;script&gt; globais)
+            </label>
+          </div>
+
+          <div class="field-label-row" style="margin-top:0.4rem;">
+            <span>Marcador (quando modo = marcador)</span>
+            <small>Procura esse texto e substitui pelo bloco</small>
+          </div>
+          <input type="text" id="injetorMarker" value="<!-- INJETOR_78K -->" />
+        </div>
+
+        <div class="controls-row" style="margin-top:0.7rem;">
+          <button type="button" class="primary" id="btnInjetorRun">
+            🧩 Gerar HTML patchado
+          </button>
+          <button type="button" class="secondary" id="btnInjetorCopy">
+            📋 Copiar patch
+          </button>
+          <button type="button" class="ghost" id="btnInjetorDownload">
+            💾 Baixar index-patched.html
+          </button>
+        </div>
+
+        <div style="margin-top:0.8rem;">
+          <div class="field-label-row">
+            <span>Resultado patchado</span>
+            <small>Você pode colar em outro lugar ou salvar direto.</small>
+          </div>
+          <textarea id="injetorResult" rows="10" placeholder="O HTML patchado aparece aqui..."></textarea>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toastContainer"></div>
+
+<script>
+// =============== Helpers gerais ===============
+
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+// controle centralizado de blobs de download
+let lastDownloadUrl = null;
+
+function downloadBlobSafe(filename, content, mimeType = "text/plain;charset=utf-8") {
+  try {
+    // Se já existe um blob antigo, revoga antes de criar outro
+    if (lastDownloadUrl) {
+      URL.revokeObjectURL(lastDownloadUrl);
+      lastDownloadUrl = null;
+    }
+
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    lastDownloadUrl = url;
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename || "download";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    // Revoga depois de um tempinho pra garantir que o download já disparou
+    setTimeout(() => {
+      if (lastDownloadUrl === url) {
+        URL.revokeObjectURL(url);
+        lastDownloadUrl = null;
+      }
+    }, 2000);
+  } catch (e) {
+    console.error("Erro ao gerar download:", e);
+  }
+}
+
+function showToast(msg) {
+  const box = document.createElement("div");
+  box.className = "toast";
+  box.textContent = msg;
+  document.getElementById("toastContainer").appendChild(box);
+  setTimeout(() => box.remove(), 1900);
+}
+
+// =============== Tabs (Editor / Analyzer / Injetor) ===============
+
+(function setupTabs(){
+  const tabs = $$("#modeTabs button");
+  const panels = $$(".mode-panel");
+
+  tabs.forEach(btn => {
+    btn.addEventListener("click", () => {
+      const mode = btn.dataset.mode;
+
+      tabs.forEach(b => b.classList.toggle("active", b === btn));
+      panels.forEach(p => {
+        p.classList.toggle("active", p.dataset.modePanel === mode);
+      });
+    });
+  });
+})();
+
+// =============== MODE: EDITOR (Nebula Live Editor) ===============
+
+function buildEditorHtml() {
+  const html = $("#editorHtml").value || "";
+  const css = $("#editorCss").value || "";
+  const js = $("#editorJs").value || "";
+
+  return `
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Preview · HTML Studio 78K</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  ${css.trim() ? `<style>${css}</style>` : ""}
+</head>
+<body>
+${html}
+${js.trim() ? `<script>${js}<\/script>` : ""}
+</body>
+</html>
+`.trim();
+}
+
+$("#btnEditorPreview").addEventListener("click", () => {
+  const iframe = $("#editorPreview");
+  const doc = buildEditorHtml();
+  iframe.srcdoc = doc;
+  showToast("Preview atualizado.");
+});
+
+$("#btnEditorCopyHtml").addEventListener("click", async () => {
+  const doc = buildEditorHtml();
+  try {
+    await navigator.clipboard.writeText(doc);
+    showToast("HTML final copiado para a área de transferência.");
+  } catch {
+    showToast("Não foi possível copiar automaticamente. Selecione e copie manualmente.");
+  }
+});
+
+$("#btnEditorDownload").addEventListener("click", () => {
+  const doc = buildEditorHtml();
+  downloadBlobSafe("index.html", doc, "text/html;charset=utf-8");
+  showToast("index.html gerado.");
+});
+
+// =============== MODE: ANALYZER (Universal) ===============
+
+function byteSize(str) {
+  return new Blob([str]).size;
+}
+
+function simpleCounts(html, opt) {
+  const templateSafe = opt?.templateSafe ?? true;
+  const strict = opt?.strict ?? false;
+  let src = String(html);
+
+  if (templateSafe) {
+    src = src.replace(/="[^"]*?(?:\$\{[^}]*\}|\{\{[^}]*\}\})[^"]*?"/g,
+      m => m.replace(/\$\{[^}]*\}|\{\{[^}]*\}\}/g, "")
+    );
+  }
+
+  const lines = src.split(/\n/).length;
+  const bytes = byteSize(src);
+
+  const tagRe = /<([a-zA-Z][a-zA-Z0-9-]*)\b/g;
+  const tagCount = {};
+  let m;
+  while ((m = tagRe.exec(src))) {
+    const t = m[1].toLowerCase();
+    tagCount[t] = (tagCount[t] || 0) + 1;
+  }
+
+  const clsRe = /class="([^"]+)"/g;
+  const classCount = {};
+  while ((m = clsRe.exec(src))) {
+    m[1].split(/\s+/).forEach(c => {
+      if (!c) return;
+      classCount[c] = (classCount[c] || 0) + 1;
+    });
+  }
+
+  const idRe = strict
+    ? /(?:^|[\s'";])id="([A-Za-z_][A-Za-z0-9:_\-\.\$]*)"/g
+    : /(?:^|[\s'";])id="([^"]+)"/g;
+
+  const idMap = new Map();
+  while ((m = idRe.exec(src))) {
+    const before = src.slice(Math.max(0, idRe.lastIndex - 12), idRe.lastIndex);
+    if (/data-id\s*=\s*$/i.test(before)) continue;
+    const id = m[1];
+    idMap.set(id, (idMap.get(id) || 0) + 1);
+  }
+
+  const dupeIds = [...idMap].filter(([, n]) => n > 1);
+
+  const imgs = (src.match(/<img\b/gi) || []).length;
+  const imgsNoAlt = (src.match(/<img\b(?![^>]*\balt=)[^>]*>/gi) || []).length;
+  const buttons = (src.match(/<button\b/gi) || []).length;
+  const buttonsNoType = (src.match(/<button\b(?![^>]*\btype=)[^>]*>/gi) || []).length;
+  const aTags = (src.match(/<a\b/gi) || []).length;
+  const aNoHref = (src.match(/<a\b(?![^>]*\bhref=)[^>]*>/gi) || []).length;
+
+  const a11y = [
+    { rule: "img sem alt", count: imgsNoAlt, total: imgs },
+    { rule: "button sem type", count: buttonsNoType, total: buttons },
+    { rule: "a sem href", count: aNoHref, total: aTags }
+  ];
+
+  return {
+    lines,
+    bytes,
+    tagCount,
+    classCount,
+    idMap,
+    dupeIds,
+    a11y,
+    scripts: (src.match(/<script\b/gi) || []).length,
+    styles: (src.match(/<style\b/gi) || []).length
+  };
+}
+
+function fillSummaryTable(res) {
+  const tbody = $("#analyzerSummary tbody");
+  tbody.innerHTML = "";
+  const add = (label, val) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${label}</td><td>${val}</td>`;
+    tbody.appendChild(tr);
+  };
+  add("Linhas", res.lines);
+  add("Bytes", res.bytes);
+  add("Scripts", res.scripts);
+  add("Styles", res.styles);
+  add("Tags únicas", Object.keys(res.tagCount).length);
+  add("Classes únicas", Object.keys(res.classCount).length);
+  add("IDs únicos", res.idMap.size);
+}
+
+function fillTopTables(res) {
+  const topTagsBody = $("#analyzerTopTags tbody");
+  const topClassesBody = $("#analyzerTopClasses tbody");
+  topTagsBody.innerHTML = "";
+  topClassesBody.innerHTML = "";
+
+  const topTags = Object.entries(res.tagCount)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 20);
+  const topClasses = Object.entries(res.classCount)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 20);
+
+  topTags.forEach(([tag, count]) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>&lt;${tag}&gt;</td><td>${count}</td>`;
+    topTagsBody.appendChild(tr);
+  });
+
+  topClasses.forEach(([cls, count]) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${cls}</td><td>${count}</td>`;
+    topClassesBody.appendChild(tr);
+  });
+
+  const dupeBody = $("#analyzerDupeIds tbody");
+  dupeBody.innerHTML = "";
+  res.dupeIds.forEach(([id, count]) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${id}</td><td>${count}</td>`;
+    dupeBody.appendChild(tr);
+  });
+}
+
+function fillA11yTable(res) {
+  const tbody = $("#analyzerA11y tbody");
+  tbody.innerHTML = "";
+  res.a11y.forEach(row => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${row.rule} (total: ${row.total})</td><td>${row.count}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+let lastAnalyzerResult = null;
+
+$("#btnAnalyzerFromEditor").addEventListener("click", () => {
+  const html = $("#editorHtml").value;
+  if (!html.trim()) {
+    showToast("Editor vazio – cole algo no Editor primeiro.");
+    return;
+  }
+  $("#analyzerSource").value = buildEditorHtml();
+  showToast("HTML do Editor enviado para o Analyzer.");
+});
+
+$("#analyzerFile").addEventListener("change", (ev) => {
+  const file = ev.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    $("#analyzerSource").value = String(reader.result || "");
+    showToast("Arquivo carregado no Analyzer.");
+  };
+  reader.readAsText(file);
+});
+
+$("#btnAnalyzerRun").addEventListener("click", () => {
+  const src = $("#analyzerSource").value;
+  if (!src.trim()) {
+    showToast("Cole ou carregue algum HTML antes de analisar.");
+    return;
+  }
+  const opt = {
+    templateSafe: $("#analyzerTemplateSafe").checked,
+    strict: $("#analyzerStrict").checked
+  };
+  const res = simpleCounts(src, opt);
+  lastAnalyzerResult = { ...res };
+  fillSummaryTable(res);
+  fillTopTables(res);
+  fillA11yTable(res);
+  showToast("Análise concluída.");
+});
+
+$("#btnAnalyzerCopyReport").addEventListener("click", async () => {
+  if (!lastAnalyzerResult) {
+    showToast("Analise algum HTML primeiro.");
+    return;
+  }
+  const r = lastAnalyzerResult;
+  const lines = [];
+  lines.push("# Relatório HTML Analyzer 78K");
+  lines.push("");
+  lines.push(`- Linhas: ${r.lines}`);
+  lines.push(`- Bytes: ${r.bytes}`);
+  lines.push(`- Scripts: ${r.scripts}`);
+  lines.push(`- Styles: ${r.styles}`);
+  lines.push("");
+  lines.push("## Top tags");
+  Object.entries(r.tagCount)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 20)
+    .forEach(([t, c]) => lines.push(`- <${t}>: ${c}`));
+  lines.push("");
+  lines.push("## Top classes");
+  Object.entries(r.classCount)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 20)
+    .forEach(([cls, c]) => lines.push(`- .${cls}: ${c}`));
+  lines.push("");
+  lines.push("## IDs duplicados");
+  r.dupeIds.forEach(([id, c]) => lines.push(`- ${id}: ${c}`));
+  lines.push("");
+  lines.push("## A11y quick-scan");
+  r.a11y.forEach(row => {
+    lines.push(`- ${row.rule} (total: ${row.total}) → ${row.count}`);
+  });
+
+  try {
+    await navigator.clipboard.writeText(lines.join("\n"));
+    showToast("Relatório copiado em formato Markdown.");
+  } catch {
+    showToast("Não foi possível copiar automaticamente.");
+  }
+});
+
+$("#btnAnalyzerExportJson").addEventListener("click", () => {
+  if (!lastAnalyzerResult) {
+    showToast("Analise algum HTML primeiro.");
+    return;
+  }
+  const json = JSON.stringify(lastAnalyzerResult, null, 2);
+  downloadBlobSafe("html-analyzer-78k.json", json, "application/json;charset=utf-8");
+  showToast("JSON de análise gerado.");
+});
+
+// =============== MODE: INJETOR (Scan & Patch) ===============
+
+function runInjection(target, block, mode, marker) {
+  let result = target;
+  if (!target.trim()) throw new Error("HTML de destino vazio.");
+  if (!block.trim()) throw new Error("Bloco a injetar vazio.");
+
+  if (mode === "marker") {
+    if (!marker) throw new Error("Defina um marcador.");
+    if (!target.includes(marker)) {
+      throw new Error("Marcador não encontrado no HTML alvo.");
+    }
+    result = target.replace(marker, block);
+  } else if (mode === "beforeBodyEnd") {
+    const idx = target.lastIndexOf("</body>");
+    if (idx === -1) throw new Error("Tag </body> não encontrada.");
+    result = target.slice(0, idx) + block + "\n" + target.slice(idx);
+  } else if (mode === "afterBodyStart") {
+    const match = target.match(/<body[^>]*>/i);
+    if (!match) throw new Error("Tag <body> não encontrada.");
+    const idx = target.indexOf(match[0]) + match[0].length;
+    result = target.slice(0, idx) + "\n" + block + target.slice(idx);
+  } else if (mode === "beforeHeadEnd") {
+    const idx = target.lastIndexOf("</head>");
+    if (idx === -1) throw new Error("Tag </head> não encontrada.");
+    result = target.slice(0, idx) + block + "\n" + target.slice(idx);
+  }
+
+  return result;
+}
+
+$("#btnInjetorTargetFromEditor").addEventListener("click", () => {
+  const doc = buildEditorHtml();
+  $("#injetorTarget").value = doc;
+  showToast("HTML do Editor definido como alvo do Injetor.");
+});
+
+$("#btnInjetorBlockFromEditor").addEventListener("click", () => {
+  const html = $("#editorHtml").value;
+  if (!html.trim()) {
+    showToast("Editor HTML vazio – preencha antes.");
+    return;
+  }
+  $("#injetorBlock").value = html;
+  showToast("Bloco do Injetor atualizado a partir do Editor.");
+});
+
+$("#btnInjetorRun").addEventListener("click", () => {
+  const target = $("#injetorTarget").value;
+  const block = $("#injetorBlock").value;
+  const mode = document.querySelector('input[name="injetorMode"]:checked')?.value || "marker";
+  const marker = $("#injetorMarker").value;
+
+  try {
+    const patched = runInjection(target, block, mode, marker);
+    $("#injetorResult").value = patched;
+    showToast("HTML patchado gerado.");
+  } catch (err) {
+    console.error(err);
+    showToast(err.message || "Erro ao gerar patch.");
+  }
+});
+
+$("#btnInjetorCopy").addEventListener("click", async () => {
+  const res = $("#injetorResult").value;
+  if (!res.trim()) {
+    showToast("Nada para copiar – gere o patch primeiro.");
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(res);
+    showToast("HTML patchado copiado.");
+  } catch {
+    showToast("Não foi possível copiar automaticamente.");
+  }
+});
+
+$("#btnInjetorDownload").addEventListener("click", () => {
+  const res = $("#injetorResult").value;
+  if (!res.trim()) {
+    showToast("Nada para baixar – gere o patch primeiro.");
+    return;
+  }
+  downloadBlobSafe("index-patched.html", res, "text/html;charset=utf-8");
+  showToast("index-patched.html gerado.");
+});
+</script>
+
+
+
+  <script>
+    // Registro básico do Service Worker para PWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker
+          .register('./sw.js')
+          .catch(err => console.error('SW registration failed:', err));
+      });
+    }
+  </script>
+
+ 
+</body>
+</html>
